@@ -19,7 +19,7 @@ if not SECRET_KEY:
         raise RuntimeError("The Django secret key file is empty.")
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = [
+ALLOWED_HOSTS = ['.onrender.com', 'localhost', '127.0.0.1']
     host.strip()
     for host in os.environ.get(
         "DJANGO_ALLOWED_HOSTS = ['.onrender.com', 'localhost', '127.0.0.1']
