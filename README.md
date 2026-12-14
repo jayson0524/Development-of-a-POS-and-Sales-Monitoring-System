@@ -37,6 +37,13 @@ Render's `RENDER_EXTERNAL_HOSTNAME` is added to allowed hosts and CSRF trusted
 origins automatically. If using a custom domain, add its hostname to
 `DJANGO_ALLOWED_HOSTS` and its HTTPS origin to `DJANGO_CSRF_TRUSTED_ORIGINS`.
 
+For an existing Render service that is not synced from this Blueprint, set:
+
+- **Build Command:** `python -m pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate`
+- **Start Command:** `python manage.py collectstatic --no-input && gunicorn possite.wsgi:application`
+
+Then redeploy so WhiteNoise can serve the collected CSS and JavaScript files.
+
 After deployment, create the initial admin account from the Render Shell with
 `python manage.py createsuperuser`.
 
