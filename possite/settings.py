@@ -22,7 +22,7 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
-        "DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost"
+        "DJANGO_ALLOWED_HOSTS = ['.onrender.com', 'localhost', '127.0.0.1']
     ).split(",")
     if host.strip()
 ]
