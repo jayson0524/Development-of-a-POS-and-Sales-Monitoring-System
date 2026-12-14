@@ -18,14 +18,30 @@ if not SECRET_KEY:
     if not SECRET_KEY:
         raise RuntimeError("The Django secret key file is empty.")
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = ['.onrender.com', 'localhost', '127.0.0.1']
-    host.strip()
-    for host in os.environ.get(
-        "DJANGO_ALLOWED_HOSTS = ['.onrender.com', 'localhost', '127.0.0.1']
-    ).split(",")
-    if host.strip()
-]
+DEBUG = os.environ.get(
+    "DJANGO_DEBUG",
+    "0" if os.environ.get("RENDER_EXTERNAL_HOSTNAME") else "1",
+) == "1"
+
+
+def _environment_list(name, default=""):
+    return [
+        value.strip()
+        for value in os.environ.get(name, default).split(",")
+        if value.strip()
+    ]
+
+
+ALLOWED_HOSTS = _environment_list(
+    "DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost"
+)
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = _environment_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -112,4 +128,3 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
-CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com']

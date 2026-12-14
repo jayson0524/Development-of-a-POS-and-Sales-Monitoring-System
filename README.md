@@ -27,3 +27,19 @@ The app creates a local `.django_secret` key and `db.sqlite3` database on first
 use. Keep both local and private. Django's development server is for local
 development only; configure production secrets, allowed hosts, HTTPS, and a
 production-grade deployment before exposing the app publicly.
+
+## Deploy to Render
+
+The included `render.yaml` configures the Python web service, build and start
+commands, login health check, generated `DJANGO_SECRET_KEY`, and
+`DJANGO_DEBUG=0`. Create or update the Render service from this Blueprint.
+Render's `RENDER_EXTERNAL_HOSTNAME` is added to allowed hosts and CSRF trusted
+origins automatically. If using a custom domain, add its hostname to
+`DJANGO_ALLOWED_HOSTS` and its HTTPS origin to `DJANGO_CSRF_TRUSTED_ORIGINS`.
+
+After deployment, create the initial admin account from the Render Shell with
+`python manage.py createsuperuser`.
+
+SQLite is not durable on Render's default filesystem. Attach a persistent disk
+and set `DJANGO_DB_PATH` to a database file on its mount path, or configure a
+production database before relying on saved sales and inventory data.
