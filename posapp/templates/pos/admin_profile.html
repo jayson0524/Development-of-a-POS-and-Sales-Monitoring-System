@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Admin profile | POS Monitor{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div><p class="eyebrow">ACCOUNT</p><h1>Admin profile</h1></div>
+    <a class="button button-outline" href="{% url 'pos:dashboard' %}">Back to dashboard</a>
+  </div>
+  <section class="panel profile-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>{{ user.get_full_name|default:user.username }}</h2>
+        <p class="muted">Administrator account</p>
+      </div>
+      <span class="profile-badge">Staff{% if user.is_superuser %} · Superuser{% endif %}</span>
+    </div>
+    <dl class="profile-details">
+      <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
+      <div><dt>Email</dt><dd>{{ user.email|default:"Not provided" }}</dd></div>
+      <div><dt>First name</dt><dd>{{ user.first_name|default:"Not provided" }}</dd></div>
+      <div><dt>Last name</dt><dd>{{ user.last_name|default:"Not provided" }}</dd></div>
+      <div><dt>Last login</dt><dd>{{ user.last_login|date:"Y-m-d H:i"|default:"Not available" }}</dd></div>
+    </dl>
+  </section>
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Password and security</h2>
+        <p class="muted">Update your password using your current password for verification.</p>
+      </div>
+      <a class="button button-primary" href="{% url 'password_change' %}">Change password</a>
+    </div>
+    <p class="hint">Choose a unique password. Password strength rules are checked before saving.</p>
+  </section>
+{% endblock %}

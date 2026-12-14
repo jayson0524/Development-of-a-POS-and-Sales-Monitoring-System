@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Products | POS Monitor{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div><p class="eyebrow">INVENTORY</p><h1>Products</h1></div>
+    <a class="button button-primary" href="{% url 'pos:product_create' %}">Add product</a>
+  </div>
+  <section class="panel">
+    <form method="get" class="toolbar">
+      <label class="sr-only" for="product-search">Search products</label>
+      <input id="product-search" name="q" value="{{ query }}" placeholder="Search SKU or product">
+      <button class="button button-secondary" type="submit">Search</button>
+      {% if query %}<a class="button button-outline" href="{% url 'pos:product_list' %}">Clear</a>{% endif %}
+    </form>
+    {% if products %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>SKU</th><th>Product</th><th class="numeric">Price</th><th class="numeric">Stock</th><th></th></tr></thead>
+          <tbody>
+            {% for product in products %}
+              <tr>
+                <td>{{ product.sku }}</td><td>{{ product.name }}</td>
+                <td class="numeric">{{ product.price_cents|money }}</td>
+                <td class="numeric"><span class="{% if product.is_low_stock %}stock-low{% endif %}">{{ product.stock }}</span></td>
+                <td class="actions">
+                  <a class="button button-outline button-small" href="{% url 'pos:product_edit' product.pk %}">Edit</a>
+                  <form method="post" action="{% url 'pos:product_delete' product.pk %}" onsubmit="return confirm('Delete this product? Past sales are retained.');">
+                    {% csrf_token %}
+                    <button class="button button-danger button-small" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">No products found. Add a product to get started.</p>
+    {% endif %}
+  </section>
+{% endblock %}

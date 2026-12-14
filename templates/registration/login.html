@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Admin login | POS Monitor{% endblock %}
+{% block content %}
+  <section class="auth-card">
+    <p class="eyebrow">ADMIN ACCESS</p>
+    <h1>Sign in</h1>
+    <p class="muted">Sign in to your administrator account.</p>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="field-errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.name == "password" %}
+            <label class="show-password" for="{{ field.id_for_label }}-toggle">
+              <input id="{{ field.id_for_label }}-toggle" type="checkbox" data-password-toggle="{{ field.id_for_label }}" aria-controls="{{ field.id_for_label }}">
+              <span>Show password</span>
+            </label>
+          {% endif %}
+          {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="button button-primary button-wide" type="submit">Log in</button>
+    </form>
+    <p class="hint"> <code></code>.</p>
+  </section>
+{% endblock %}

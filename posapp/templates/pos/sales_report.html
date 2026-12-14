@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Sales report | POS Monitor{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div><p class="eyebrow">ANALYTICS</p><h1>Sales report</h1></div>
+    {% if start_date and end_date %}
+      <a class="button button-outline" href="{% url 'pos:export_sales_report' %}?start_date={{ start_date|date:'Y-m-d' }}&amp;end_date={{ end_date|date:'Y-m-d' }}">Export CSV</a>
+    {% endif %}
+  </div>
+  <section class="panel">
+    <form method="get" class="toolbar report-filters">
+      <div class="field"><label for="{{ form.start_date.id_for_label }}">From</label>{{ form.start_date }}{% if form.start_date.errors %}<div class="field-errors">{{ form.start_date.errors }}</div>{% endif %}</div>
+      <div class="field"><label for="{{ form.end_date.id_for_label }}">To</label>{{ form.end_date }}{% if form.end_date.errors %}<div class="field-errors">{{ form.end_date.errors }}</div>{% endif %}</div>
+      {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <button class="button button-primary" type="submit">Run report</button>
+    </form>
+  </section>
+  {% if start_date and end_date %}
+    <section class="stat-grid report-stats">
+      <article class="stat-card"><span>Sales</span><strong>{{ sale_count }}</strong></article>
+      <article class="stat-card"><span>Revenue</span><strong>{{ total_cents|money }}</strong></article>
+    </section>
+    <section class="panel">
+      <h2>Sold items</h2>
+      {% if items %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Sale</th><th>Date and time</th><th>SKU</th><th>Product</th><th class="numeric">Qty</th><th class="numeric">Unit price</th><th class="numeric">Line total</th></tr></thead>
+            <tbody>
+              {% for item in items %}
+                <tr>
+                  <td><a href="{% url 'pos:sale_detail' item.sale_id %}">#{{ item.sale_id }}</a></td>
+                  <td>{{ item.sale.created_at|date:"Y-m-d H:i" }}</td>
+                  <td>{{ item.sku }}</td><td>{{ item.product_name }}</td>
+                  <td class="numeric">{{ item.quantity }}</td>
+                  <td class="numeric">{{ item.unit_price_cents|money }}</td>
+                  <td class="numeric">{{ item.line_total_cents|money }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty-state">No sales found for this date range.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Dashboard | POS Monitor{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">OVERVIEW</p>
+      <h1>Sales dashboard</h1>
+    </div>
+    <a class="button button-primary" href="{% url 'pos:cart' %}">Start a sale</a>
+  </div>
+  <section class="stat-grid">
+    <article class="stat-card"><span>Products</span><strong>{{ product_count }}</strong></article>
+    <article class="stat-card"><span>Low stock ({{ low_stock_threshold }} or less)</span><strong>{{ low_stock_count }}</strong></article>
+    <article class="stat-card"><span>Sales today</span><strong>{{ today_sale_count }}</strong></article>
+    <article class="stat-card"><span>Revenue today</span><strong>{{ today_revenue_cents|money }}</strong></article>
+  </section>
+  {% if low_stock_products %}
+    <section class="alert alert-warning low-stock-alert" role="alert">
+      <div>
+        <strong>Low-stock alert</strong>
+        <p>These products have {{ low_stock_threshold }} units or fewer remaining:</p>
+        <ul>
+          {% for product in low_stock_products %}
+            <li><a href="{% url 'pos:product_edit' product.pk %}">{{ product.name }} ({{ product.sku }})</a> — {{ product.stock }} left</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Recent sales</h2>
+      <a href="{% url 'pos:sales_report' %}">View report</a>
+    </div>
+    {% if recent_sales %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sale</th><th>Date and time</th><th>Items</th><th class="numeric">Total</th></tr></thead>
+          <tbody>
+            {% for sale in recent_sales %}
+              <tr>
+                <td><a href="{% url 'pos:sale_detail' sale.pk %}">#{{ sale.pk }}</a></td>
+                <td>{{ sale.created_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ sale.items.count }}</td>
+                <td class="numeric">{{ sale.total_cents|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">No sales recorded yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

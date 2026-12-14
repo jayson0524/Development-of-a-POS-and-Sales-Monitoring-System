@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}POS and Sales Monitoring{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'posapp/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'pos:dashboard' %}">POS Monitor</a>
+    {% if user.is_authenticated %}
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="{% url 'pos:dashboard' %}">Dashboard</a>
+        <a href="{% url 'pos:product_list' %}">Products</a>
+        <a href="{% url 'pos:cart' %}">Point of sale</a>
+        <a href="{% url 'pos:sales_report' %}">Reports</a>
+      </nav>
+      <div class="account">
+        <a href="{% url 'pos:profile' %}">{{ user.username }} · Profile</a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="button button-outline button-small" type="submit">Log out</button>
+        </form>
+      </div>
+    {% endif %}
+  </header>
+  <main class="page">
+    {% if messages %}
+      <div class="messages" role="status">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{% static 'posapp/password_toggle.js' %}" defer></script>
+</body>
+</html>

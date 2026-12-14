@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Point of sale | POS Monitor{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div><p class="eyebrow">CHECKOUT</p><h1>Point of sale</h1></div>
+    <a class="button button-outline" href="{% url 'pos:product_list' %}">Manage products</a>
+  </div>
+  <section class="panel">
+    <h2>Add an item</h2>
+    {% if add_form.fields.product.queryset %}
+      <form method="post" action="{% url 'pos:cart_add' %}" class="toolbar add-to-cart">
+        {% csrf_token %}
+        <div class="field grow">
+          <label for="{{ add_form.product.id_for_label }}">Product</label>
+          {{ add_form.product }}
+        </div>
+        <div class="field quantity-field">
+          <label for="{{ add_form.quantity.id_for_label }}">Quantity</label>
+          {{ add_form.quantity }}
+        </div>
+        <button class="button button-primary" type="submit">Add to cart</button>
+      </form>
+    {% else %}
+      <p class="empty-state">No products are in stock. Add products or update inventory first.</p>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><h2>Current sale</h2></div>
+    {% if lines %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>SKU</th><th>Product</th><th class="numeric">Qty</th><th class="numeric">Unit price</th><th class="numeric">Subtotal</th><th></th></tr></thead>
+          <tbody>
+            {% for line in lines %}
+              <tr>
+                <td>{{ line.product.sku }}</td><td>{{ line.product.name }}</td>
+                <td class="numeric">{{ line.quantity }}</td>
+                <td class="numeric">{{ line.product.price_cents|money }}</td>
+                <td class="numeric">{{ line.line_total_cents|money }}</td>
+                <td>
+                  <form method="post" action="{% url 'pos:cart_remove' line.product.pk %}">
+                    {% csrf_token %}
+                    <button class="button button-danger button-small" type="submit">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><th colspan="4" class="numeric">Total</th><th class="numeric">{{ total_cents|money }}</th><th></th></tr></tfoot>
+        </table>
+      </div>
+      <div class="button-row checkout-actions">
+        <form method="post" action="{% url 'pos:cart_clear' %}">
+          {% csrf_token %}<button class="button button-outline" type="submit">Clear sale</button>
+        </form>
+        <form method="post" action="{% url 'pos:checkout' %}" onsubmit="return confirm('Complete and record this sale?') &amp;&amp; confirm('This will finalize the sale and update inventory. Continue?');">
+          {% csrf_token %}<button class="button button-primary" type="submit">Complete sale</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="empty-state">Your sale is empty. Add a product above.</p>
+    {% endif %}
+  </section>
+{% endblock %}
